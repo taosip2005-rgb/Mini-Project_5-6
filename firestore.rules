@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isVerifiedInstitutionalUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@([a-zA-Z0-9-]+\\.)*ac\\.bd');
+    }
+
+    function ownsExistingNote() {
+      return isVerifiedInstitutionalUser()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /notes/{noteId} {
+      allow read: if ownsExistingNote();
+
+      allow create: if isVerifiedInstitutionalUser()
+        && request.resource.data.keys().hasAll(['title', 'content', 'userId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'content', 'userId', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.content is string
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if ownsExistingNote()
+        && request.resource.data.keys().hasAll(['title', 'content', 'userId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['title', 'content', 'userId', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.content is string
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if ownsExistingNote();
+    }
+  }
+}
