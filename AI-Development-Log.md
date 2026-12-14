@@ -32,6 +32,7 @@ The following features were tested:
 
 ## 5. Error Investigated and Fixed
 **Problem 1: Blank White Page**
+
 Error: The web application displayed a completely blank white page instead of showing the Campus Workspace interface.
 
 Investigation: The Vite development server was running successfully, but the React application was not rendering its components properly. This indicated a possible issue in the React application code or JavaScript execution rather than a problem with the development server.
@@ -40,6 +41,7 @@ Solution: The browser's Developer Tools and Console were used to investigate the
 
 
 **Problem 2: Page Displaying Strange Symbols Instead of Text**
+
 Error: After the application interface appeared, all the text, including headings, navigation menus, buttons, and descriptions, was displayed as strange symbols instead of readable English letters.
 
 Investigation: The problem was suspected to be related to incorrect font rendering or an inappropriate font-family setting in the CSS stylesheet. An icon font or unsupported custom font might have been applied globally to the application.
